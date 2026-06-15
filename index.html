@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RB運動と筋トレアカデミー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#e6edf3;font-family:'Zen Maru Gothic',sans-serif;min-height:100vh;padding-bottom:60px}
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;700&display=swap');
+.hdr{background:linear-gradient(135deg,#0d1117,#1a2332);padding:18px 20px;border-bottom:2px solid #4CAF7D;display:flex;align-items:center;gap:12px}
+.hdr h1{font-family:'Dela Gothic One',sans-serif;font-size:1.2rem;color:#4CAF7D}
+.hdr .back-btn{background:none;border:1px solid #4CAF7D;color:#4CAF7D;padding:4px 12px;border-radius:20px;cursor:pointer;font-size:.8rem}
+.screen{display:none;padding:16px}
+.screen.active{display:block}
+/* Home */
+.hero{text-align:center;padding:24px 16px 16px;background:linear-gradient(180deg,#0d2818,#0d1117);border-radius:12px;margin-bottom:20px}
+.hero-emoji{font-size:3rem;margin-bottom:8px}
+.hero h2{font-family:'Dela Gothic One',sans-serif;font-size:1.4rem;color:#4CAF7D;margin-bottom:6px}
+.hero p{color:#8b949e;font-size:.85rem;line-height:1.6}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-family:'Dela Gothic One',sans-serif;font-size:1.6rem;color:#4CAF7D}
+.stat-lbl{font-size:.7rem;color:#8b949e;margin-top:2px}
+.daily-tip{background:linear-gradient(135deg,#0d2818,#1a3825);border:1px solid #4CAF7D;border-radius:10px;padding:14px;margin-bottom:20px}
+.daily-tip .tip-lbl{font-size:.7rem;color:#4CAF7D;margin-bottom:6px;font-weight:bold}
+.daily-tip p{font-size:.85rem;color:#c9d1d9;line-height:1.5}
+.sec-title{font-family:'Dela Gothic One',sans-serif;font-size:1rem;color:#4CAF7D;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.course-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:14px;cursor:pointer;transition:border-color .2s}
+.course-card:hover{border-color:#4CAF7D}
+.course-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.course-emoji{font-size:2rem}
+.course-info h3{font-size:1rem;font-weight:bold;margin-bottom:3px}
+.badge{font-size:.65rem;padding:2px 8px;border-radius:10px;font-weight:bold}
+.badge-green{background:#0d2818;color:#4CAF7D;border:1px solid #4CAF7D}
+.badge-gold{background:#2a2000;color:#F5C842;border:1px solid #F5C842}
+.badge-sky{background:#0d2233;color:#5BC8E8;border:1px solid #5BC8E8}
+.course-desc{font-size:.8rem;color:#8b949e;margin-bottom:10px;line-height:1.5}
+.progress-bar{height:4px;background:#21262d;border-radius:2px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;background:#4CAF7D;transition:width .3s}
+.progress-lbl{font-size:.7rem;color:#8b949e}
+.lesson-list{border-top:1px solid #21262d;margin-top:10px;padding-top:10px}
+.lesson-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #21262d;cursor:pointer;font-size:.85rem}
+.lesson-item:last-child{border-bottom:none}
+.lesson-check{width:20px;height:20px;border-radius:50%;border:2px solid #30363d;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.7rem}
+.lesson-check.done{background:#4CAF7D;border-color:#4CAF7D;color:#0d1117}
+.lesson-title{flex:1}
+.lesson-dur{font-size:.7rem;color:#8b949e}
+/* Quiz button */
+.quiz-btn{width:100%;background:linear-gradient(135deg,#0d2818,#1a3825);border:2px solid #4CAF7D;color:#4CAF7D;padding:12px;border-radius:10px;cursor:pointer;font-size:.9rem;font-family:'Dela Gothic One',sans-serif;margin-top:16px}
+/* Lesson */
+.lesson-hdr{background:#161b22;border-radius:10px;padding:14px;margin-bottom:16px}
+.lesson-hdr h2{font-size:1.1rem;font-weight:bold;margin-bottom:6px}
+.lesson-meta{display:flex;gap:10px;flex-wrap:wrap}
+.lesson-meta span{font-size:.75rem;color:#8b949e;background:#21262d;padding:2px 8px;border-radius:10px}
+.section-block{margin-bottom:16px}
+.info-box{background:#0d2233;border-left:3px solid #5BC8E8;border-radius:0 8px 8px 0;padding:12px;font-size:.85rem;line-height:1.6;color:#c9d1d9}
+.sec-heading{font-size:1rem;font-weight:bold;color:#4CAF7D;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.sec-heading::before{content:'';display:inline-block;width:3px;height:1em;background:#4CAF7D;border-radius:2px}
+.text-block{font-size:.85rem;line-height:1.7;color:#c9d1d9}
+.highlight-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin:10px 0}
+.highlight-box .hl-title{font-size:.8rem;font-weight:bold;color:#F5C842;margin-bottom:8px}
+.highlight-box ul{list-style:none;padding:0}
+.highlight-box li{font-size:.82rem;color:#c9d1d9;padding:4px 0;padding-left:16px;position:relative;line-height:1.5}
+.highlight-box li::before{content:'▸';position:absolute;left:0;color:#4CAF7D}
+.practice-block{background:#1a2332;border:1px solid #5BC8E8;border-radius:10px;padding:14px;margin:10px 0}
+.practice-q{font-size:.85rem;font-weight:bold;color:#5BC8E8;margin-bottom:10px;line-height:1.5}
+.reveal-btn{background:#21262d;border:1px solid #5BC8E8;color:#5BC8E8;padding:6px 16px;border-radius:20px;cursor:pointer;font-size:.8rem;margin-bottom:8px}
+.practice-a{display:none;font-size:.82rem;color:#c9d1d9;line-height:1.6;background:#0d1117;padding:10px;border-radius:6px;margin-top:8px}
+.practice-a.shown{display:block}
+.glossary-block{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin:10px 0}
+.glossary-title{font-size:.8rem;color:#F5C842;font-weight:bold;margin-bottom:8px}
+.glossary-term{margin-bottom:10px}
+.glossary-term .term{font-size:.82rem;font-weight:bold;color:#4CAF7D;margin-bottom:2px}
+.glossary-term .def{font-size:.8rem;color:#8b949e;line-height:1.5}
+.summary-block{background:linear-gradient(135deg,#0d2818,#1a3825);border:1px solid #4CAF7D;border-radius:10px;padding:14px;margin:10px 0}
+.summary-block .sum-lbl{font-size:.7rem;color:#4CAF7D;font-weight:bold;margin-bottom:6px}
+.summary-block p{font-size:.85rem;color:#c9d1d9;line-height:1.6}
+.sum-next{font-size:.78rem;color:#8b949e;margin-top:6px;font-style:italic}
+.checklist{margin:14px 0}
+.check-item{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #30363d;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:background .2s}
+.check-item.checked{background:#0d2818;border-color:#4CAF7D}
+.check-item input{width:16px;height:16px;accent-color:#4CAF7D}
+.check-label{font-size:.82rem;color:#c9d1d9}
+.complete-btn{width:100%;background:linear-gradient(135deg,#4CAF7D,#2d7a54);border:none;color:#0d1117;font-family:'Dela Gothic One',sans-serif;font-size:1rem;padding:14px;border-radius:10px;cursor:pointer;margin-top:16px}
+.complete-btn:disabled{opacity:.4;cursor:default}
+.lesson-nav{display:flex;gap:10px;margin-top:12px}
+.lesson-nav button{flex:1;background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:10px;border-radius:8px;cursor:pointer;font-size:.82rem}
+.lesson-nav button.primary{background:#4CAF7D;border-color:#4CAF7D;color:#0d1117;font-weight:bold}
+/* Quiz */
+.quiz-wrap{max-width:500px;margin:0 auto}
+.quiz-q{font-size:.95rem;font-weight:bold;color:#e6edf3;margin-bottom:16px;line-height:1.5}
+.quiz-opts button{display:block;width:100%;text-align:left;background:#161b22;border:1px solid #30363d;color:#c9d1d9;padding:10px 14px;border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:.85rem;transition:border-color .15s}
+.quiz-opts button:hover{border-color:#4CAF7D}
+.quiz-opts button.correct{background:#0d2818;border-color:#4CAF7D;color:#4CAF7D}
+.quiz-opts button.wrong{background:#2a0d0d;border-color:#E8354A;color:#E8354A}
+.quiz-result{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-top:12px;font-size:.85rem;color:#c9d1d9;line-height:1.6;display:none}
+.quiz-result.shown{display:block}
+.quiz-progress{display:flex;justify-content:space-between;font-size:.75rem;color:#8b949e;margin-bottom:12px}
+.quiz-score-big{text-align:center;padding:24px;background:#161b22;border:1px solid #4CAF7D;border-radius:12px}
+.quiz-score-big .score-num{font-family:'Dela Gothic One',sans-serif;font-size:3rem;color:#4CAF7D}
+.quiz-score-big p{color:#8b949e;font-size:.85rem;margin-top:6px}
+.next-q-btn{width:100%;background:#4CAF7D;border:none;color:#0d1117;font-weight:bold;padding:10px;border-radius:8px;cursor:pointer;margin-top:12px;font-size:.9rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#4CAF7D;color:#0d1117;padding:10px 20px;border-radius:20px;font-size:.85rem;font-weight:bold;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <button class="back-btn" onclick="goHome()">← ホーム</button>
+  <h1>💪 RB運動と筋トレアカデミー</h1>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- HOME -->
+<div id="s1" class="screen active">
+  <div style="padding:16px">
+    <div class="hero">
+      <div class="hero-emoji">💪</div>
+      <h2>RB運動と筋トレアカデミー</h2>
+      <p>筋トレの基本から有酸素運動・栄養まで<br>科学的に正しい知識で体を変える</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="statComp">0</div><div class="stat-lbl">完了レッスン</div></div>
+      <div class="stat-card"><div class="stat-num" id="statPct">0%</div><div class="stat-lbl">進捗率</div></div>
+      <div class="stat-card"><div class="stat-num" id="statCourses">0</div><div class="stat-lbl">完了コース</div></div>
+    </div>
+    <div class="daily-tip">
+      <div class="tip-lbl">💡 今日の豆知識</div>
+      <p id="dailyTipText"></p>
+    </div>
+    <button class="quiz-btn" onclick="startQuiz()">🏋️ クイズで力試し</button>
+    <div style="margin-top:20px">
+      <div class="sec-title">📚 コース一覧</div>
+      <div id="courseList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON -->
+<div id="s2" class="screen">
+  <div style="padding:16px">
+    <div id="lessonContent"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="s3" class="screen">
+  <div style="padding:16px">
+    <div class="sec-title">🏋️ トレーニングクイズ</div>
+    <div class="quiz-wrap" id="quizWrap"></div>
+  </div>
+</div>
+
+<script>
+const TIPS=[
+  '筋肉は「壊して回復」のサイクルで成長する。トレーニングは刺激を与えるプロセス、成長するのは休息中だ。',
+  'スクワットは「下半身の王様」と呼ばれる。大腿四頭筋・ハムストリング・臀筋を同時に鍛え、消費カロリーも高い。',
+  'タンパク質は体重×1.6〜2.0gが筋肉合成の目安。鶏胸肉100gにタンパク質が約23g含まれる。',
+  '有酸素運動は20分を超えてから脂肪燃焼効率が上がると言われるが、実際は運動開始直後から脂肪は使われている。',
+  'ベンチプレスで胸筋を最大収縮させるには、肩甲骨を寄せてアーチを作り、胸でバーを押し上げるイメージが重要。',
+  '筋トレ後の「ゴールデンタイム」は30〜45分以内にタンパク質を摂ると筋肉合成が促進されると言われる。',
+  'プランクは体幹（コア）全体を鍛えるシンプルな最強エクササイズ。正しいフォームで30秒×3セットから始めよう。',
+  'HIIT（高強度インターバルトレーニング）は短時間で心肺機能と脂肪燃焼を同時に高める効率的なトレーニング法。',
+  '睡眠中に成長ホルモンが分泌され、筋肉の修復と成長が進む。7〜9時間の質の良い睡眠がトレーニングと同じくらい重要。',
+  '水分補給を怠ると筋力が最大20%低下すると言われる。トレーニング中は15〜20分おきに200〜250mlを摂ろう。',
+  '筋肉痛（遅発性筋肉痛/DOMS）はトレーニング後24〜48時間後にピークを迎える。筋肉成長の証拠ではなく炎症反応だ。',
+  'インターミッテントファスティング（断続的断食）は脂肪燃焼を促進しつつ筋肉量を維持できる食事法として注目されている。'
+];
+
+const COURSES=[
+  {
+    id:'kintore',
+    emoji:'🏋️',
+    title:'筋トレ入門〜基本の動き〜',
+    desc:'スクワット・ベンチプレス・デッドリフト。3大種目をマスターすれば全身を効率よく鍛えられる',
+    level:'入門',
+    badgeClass:'badge-green',
+    lessons:[
+      {
+        id:'kt-1',
+        title:'筋トレの仕組みと3大種目',
+        duration:'12分',
+        checkItems:['筋肥大のメカニズムを説明できる','3大種目（ビッグ3）を言えた','漸進性過負荷の概念を理解した'],
+        sections:[
+          {type:'info-box',content:'筋トレは「筋肉を傷つけて、回復で強くする」サイクル。原理を知るだけで、トレーニングの質が一段階上がります。'},
+          {type:'heading',content:'筋肥大の仕組み——なぜ筋肉は大きくなるのか'},
+          {type:'text',content:'筋トレで筋繊維に微細な損傷（マイクロトラウマ）が起き、回復過程で以前より太く強い筋繊維が作られます。これを「超回復」と呼びます。重要なのは「刺激→回復→成長」のサイクルを繰り返すこと。回復なしに毎日同じ部位を鍛えても逆効果です。'},
+          {type:'highlight-box',title:'筋肥大の3大原則',items:['漸進性過負荷：少しずつ重量や回数を増やして刺激を強める。現状維持では筋肉は成長しない','適切な負荷：1セット8〜12回で限界が来る重量が筋肥大に最適（1RM60〜80%）','十分な回復：48〜72時間の回復期間。同じ筋肉群は週2〜3回が限界']},
+          {type:'text',content:'「ビッグ3」と呼ばれるスクワット・ベンチプレス・デッドリフトは、全身の主要筋肉を効率的に鍛えられる最強の3種目。この3つをマスターするだけで体の大部分をカバーできます。'},
+          {type:'practice',question:'友人から「毎日腹筋100回やってるのにお腹が凹まない」と相談されました。何が間違っていて、どうアドバイスしますか？',answer:'2つの問題がある。①同じ部位を毎日鍛えても超回復の時間がなく筋肉が成長しない（週3回程度が最適）。②腹筋運動は腹筋を鍛えるが、体脂肪を局所的に減らす「局所脂肪燃焼」は起きない。お腹を凹ませるには有酸素運動と食事管理で全身の体脂肪を減らすことが必要。'},
+          {type:'glossary',terms:[{term:'超回復',definition:'トレーニングで傷ついた筋繊維が休息中に修復され、以前より強くなる現象。通常48〜72時間かかるため同じ部位の連日トレーニングは逆効果。'},{term:'1RM（1回最大反復重量）',definition:'1回だけ持ち上げられる最大重量。筋肥大には1RMの60〜80%（8〜12回できる重さ）が最適とされる。'},{term:'漸進性過負荷',definition:'徐々に重量・回数・セット数を増やして筋肉への刺激を強め続けること。停滞を防ぐ筋トレの最重要原則。'}]},
+          {type:'summary',content:'筋肉は壊して回復させて初めて成長する。超回復の仕組みを理解し、ビッグ3を週2〜3回行うのが最も効率的な筋トレの基本です。',nextLesson:'次はスクワットの正しいフォームへ'}
+        ]
+      },
+      {
+        id:'kt-2',
+        title:'スクワット＆デッドリフトの正しいフォーム',
+        duration:'14分',
+        checkItems:['スクワットの正しいフォームを説明できる','デッドリフトで腰を守るポイントを言えた','フォーム確認の手順を理解した'],
+        sections:[
+          {type:'info-box',content:'フォームが悪いまま重量を上げるのが怪我の最大原因。正しいフォームを体に覚えさせてから負荷を上げましょう。'},
+          {type:'heading',content:'スクワット——下半身の王様'},
+          {type:'text',content:'スクワットは大腿四頭筋（太もも前面）・ハムストリング（後面）・臀筋（お尻）を同時に鍛える最高の種目です。正しいフォームは「足幅は肩幅、つま先は30度外向き、膝はつま先の方向に、背筋は真っすぐ、骨盤を後傾させない」こと。'},
+          {type:'highlight-box',title:'スクワット5つのチェックポイント',items:['足幅：肩幅か少し広め（体型により調整）','つま先：30〜45度外向き（膝の向きと合わせる）','下降：太ももが床と平行になるまで（膝がつま先より前に出すぎない）','背中：自然なアーチを維持（丸めない・反りすぎない）','呼吸：下降時に吸い、上昇時に吐く（お腹に力を入れて腹圧を高める）']},
+          {type:'text',content:'デッドリフトは脊柱起立筋・ハムストリング・臀筋・広背筋を一度に鍛える最強の全身種目。腰への負担が大きいため、フォームが最重要です。「背中を丸めない」「バーを体に近づける」「腹圧を高める」の3点を守りましょう。'},
+          {type:'practice',question:'スクワットを行う際、「膝がつま先より大幅に前に出る」「腰が丸まる」という2つのフォームエラーを指摘されました。それぞれの修正方法を答えてください。',answer:'①膝がつま先より前に出る→股関節を後ろに引く意識（お尻を後ろに突き出すイメージ）で修正。体が前傾しすぎることも原因のため、胸を張る意識も持つ。②腰が丸まる（骨盤後傾）→股関節の柔軟性不足が原因のことが多い。深くしゃがむ前に可動域を広げるストレッチが必要。また、バーを担ぐ位置を少し高め（ハイバー）にするのも有効。'},
+          {type:'glossary',terms:[{term:'腹圧',definition:'お腹に空気を入れて腹部を固める（ブレーシング）こと。デッドリフトやスクワットで腰への負担を大幅に軽減し、怪我を防ぐ。腹圧を高めてからリフトに入るのが基本。'},{term:'ハムストリング',definition:'太もも後面の筋肉群（大腿二頭筋・半腱様筋・半膜様筋の総称）。スクワット・デッドリフトで強く使われる。柔軟性不足が腰痛の原因になりやすい。'},{term:'骨盤後傾',definition:'骨盤が後ろに傾いて腰が丸まった状態。スクワットでこの状態になると腰椎に過大な負担がかかり危険。股関節のストレッチで改善できる。'}]},
+          {type:'summary',content:'スクワットとデッドリフトは「フォーム8割、重量2割」。軽い重量でフォームを完璧にしてから少しずつ重量を上げましょう。',nextLesson:'次はベンチプレスと上半身トレーニングへ'}
+        ]
+      },
+      {
+        id:'kt-3',
+        title:'ベンチプレスと上半身トレーニング',
+        duration:'12分',
+        checkItems:['ベンチプレスの肩甲骨セッティングを説明できる','プッシュアップのバリエーションを3つ挙げられる','上半身を効率よく鍛えるルーティンを組める'],
+        sections:[
+          {type:'info-box',content:'ベンチプレスは大胸筋・三角筋前部・上腕三頭筋を鍛える上半身の王様。正しいセッティングで安全に最大限の効果を出しましょう。'},
+          {type:'heading',content:'ベンチプレスのセッティングと押し方'},
+          {type:'text',content:'ベンチプレス最大のミスは「肩甲骨を寄せずに押すこと」。肩甲骨をしっかり寄せてアーチを作り、肩を落としてから押すことで、大胸筋を最大動員でき肩の怪我も防げます。バーは「中指の付け根に乗せる」ような感覚で。'},
+          {type:'highlight-box',title:'ベンチプレス成功の5ステップ',items:['①肩甲骨を寄せて落とす（肩を耳から遠ざける）','②お尻と肩甲骨だけをベンチにつけ、自然なアーチを作る','③バーを鎖骨〜乳頭の間（胸の中〜下部）に向けて下ろす','④胸に軽くタッチして、肘を伸ばし切らずに押し上げる','⑤1セット8〜12回、3セット。セット間は2〜3分休む']},
+          {type:'text',content:'ジムがない・バーベルがない場合でもプッシュアップ（腕立て伏せ）で代替可能。「通常型（胸筋中部）」「ワイド（胸筋外側）」「ナロー（三頭筋強調）」「インクライン（下部胸筋）」「デクライン（上部胸筋）」でバリエーション豊富にトレーニングできます。'},
+          {type:'practice',question:'自宅でダンベルのみを使って「大胸筋・背中・肩・腕」の上半身全体を鍛えるメニューを組んでください（種目名と対象部位を記載）。',answer:'①ダンベルフライ・ダンベルプレス（大胸筋）②ダンベルロウ・ベントオーバーロウ（広背筋・菱形筋）③ダンベルショルダープレス（三角筋）④サイドレイズ（三角筋中部）⑤ダンベルカール（上腕二頭筋）⑥トライセプスキックバック（上腕三頭筋）。これを2〜3セットずつ行えば上半身全体をカバーできる。'},
+          {type:'glossary',terms:[{term:'大胸筋',definition:'胸の筋肉。上部・中部・下部の3エリアに分かれ、インクライン角度で上部、フラット台で中部・下部を狙える。ベンチプレスとフライが主要種目。'},{term:'三頭筋（上腕三頭筋）',definition:'腕の後ろ側にある筋肉。「プッシュ系」の動作すべてで使われる。ナロープッシュアップ・フレンチプレス・トライセプスキックバックが効果的。'},{term:'肩甲骨セッティング',definition:'ベンチプレスで肩甲骨を寄せて落とし、ベンチに固定すること。これにより大胸筋が最大限ストレッチ・収縮でき、肩関節への余分な負荷も軽減できる。'}]},
+          {type:'summary',content:'上半身トレーニングのキーワードは「肩甲骨の使い方」。ベンチプレスでもプッシュアップでも、肩甲骨を正しく動かすだけで効果が倍増します。',nextLesson:'筋トレ入門コース完了！次は有酸素運動へ'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'cardio',
+    emoji:'🏃',
+    title:'有酸素運動と脂肪燃焼',
+    desc:'ランニング・HIIT・ウォーキング。脂肪を効率よく燃やしながら心肺機能を高めるコツ',
+    level:'入門',
+    badgeClass:'badge-gold',
+    lessons:[
+      {
+        id:'cd-1',
+        title:'有酸素運動の基礎知識',
+        duration:'10分',
+        checkItems:['有酸素運動と無酸素運動の違いを説明できる','ターゲット心拍数の計算方法を学んだ','脂肪燃焼に最適な強度がわかった'],
+        sections:[
+          {type:'info-box',content:'「有酸素=痩せる、筋トレ=体重増える」は誤解。正しい組み合わせで両方同時に得られます。'},
+          {type:'heading',content:'有酸素運動と無酸素運動の違い'},
+          {type:'text',content:'有酸素運動とは、酸素を使って脂肪・糖質をエネルギーとして燃やす低〜中強度の継続的な運動（ウォーキング・ジョギング・サイクリング等）。無酸素運動は酸素なしで瞬間的に爆発的なエネルギーを出す高強度運動（筋トレ・全力スプリント等）。脂肪燃焼には有酸素、筋肉増強には無酸素が効果的ですが、組み合わせが最強です。'},
+          {type:'highlight-box',title:'脂肪燃焼に最適な心拍数ゾーン',items:['計算式：目標心拍数＝（220－年齢）×目標強度（%）','脂肪燃焼ゾーン（60〜70%）：ゆっくりジョギング・早歩き。脂肪をメインエネルギーに使う','有酸素ゾーン（70〜80%）：普通のランニング。心肺機能向上・カロリー消費↑','30歳の場合：脂肪燃焼ゾーン＝(220-30)×0.65≒124bpm前後']},
+          {type:'practice',question:'35歳の人が「脂肪燃焼を最大化したい」と考えています。最も効果的な有酸素運動の心拍数ゾーンと具体的な運動例を教えてください。',answer:'ターゲット心拍数：(220-35)×0.65＝約120bpm前後（60〜70%ゾーン）。この強度では脂肪がエネルギーの主要源となる。具体的な運動：軽いジョギング（会話できる程度のペース）・速歩き（6〜7km/h）・ゆっくりしたサイクリング。週3〜4回・30〜45分継続するのが効果的。ただし総カロリー消費を増やすには70〜80%ゾーンも組み合わせると良い。'},
+          {type:'glossary',terms:[{term:'最大心拍数',definition:'「220－年齢」で概算できる心拍数の上限値。トレーニング強度の基準として使われる。正確には心肺運動負荷試験で測定できる。'},{term:'脂肪燃焼ゾーン',definition:'最大心拍数の60〜70%の強度帯。脂肪がエネルギーとして使われる割合が最も高くなる。低強度・長時間の運動に向く。'},{term:'EPOC（運動後過剰酸素消費）',definition:'運動後も代謝が高い状態が続く現象。特に高強度運動後に顕著で、運動終了後も数時間はカロリーが消費され続ける。'}]},
+          {type:'summary',content:'脂肪燃焼の鍵は「適切な心拍数ゾーンで継続すること」。心拍数を計測しながら運動するだけで効率が大幅に変わります。',nextLesson:'次はHIITで効率を最大化'}
+        ]
+      },
+      {
+        id:'cd-2',
+        title:'HIIT——時間対効果最強トレーニング',
+        duration:'13分',
+        checkItems:['HIITの仕組みとメリットを説明できる','基本のHIITメニューを1つ作れる','HIITと筋トレの適切な組み合わせを理解した'],
+        sections:[
+          {type:'info-box',content:'HIITは20分以内で30〜60分の有酸素運動に匹敵するカロリー消費を実現。忙しい人に最適な時間対効果最強メソッドです。'},
+          {type:'heading',content:'HIITとは何か——インターバルトレーニングの科学'},
+          {type:'text',content:'HIIT（High-Intensity Interval Training）は、全力運動（20〜40秒）と休憩（10〜20秒）を繰り返すトレーニング法。キーワードは「EPOC（運動後過剰酸素消費）」——高強度運動後は代謝が数時間高い状態が続き、運動終了後もカロリーを消費し続けます（アフターバーン効果）。'},
+          {type:'highlight-box',title:'タバタ式HIIT——最もシンプルなプロトコル',items:['原則：20秒全力+10秒休憩を8セット（計4分）','種目例：バーピー・マウンテンクライマー・ジャンプスクワット・スプリント','効果：4分間でランニング30分相当のカロリーを消費（高強度で行った場合）','注意：本当の全力で行うこと。「きつい」と感じなければHIITではない','初心者向け：まず30秒運動+30秒休憩の「2:2プロトコル」から始めると良い']},
+          {type:'text',content:'週あたりのHIIT頻度は2〜3回が最適。毎日行うと回復が追いつかず逆効果になります。筋トレと同日に行う場合は「筋トレ後→HIIT」の順が推奨。筋トレを先に行うことで糖質を消費し、HIITで脂肪燃焼率が高まります。'},
+          {type:'practice',question:'自宅・器具なしで30分のHIITトレーニングメニューを組んでください。ウォームアップとクールダウンも含めてください。',answer:'【ウォームアップ（5分）】関節回し・ゆっくりした足踏み・ダイナミックストレッチ。【HIIT本編（20分）】4種目を1セットとして4ラウンド：①バーピー20秒→休憩10秒、②マウンテンクライマー20秒→休憩10秒、③ジャンプスクワット20秒→休憩10秒、④プッシュアップ20秒→休憩10秒。ラウンド間休憩1分。【クールダウン（5分）】ゆっくり歩き・静的ストレッチ（ハム・大腿四頭筋・股関節・肩）。'},
+          {type:'glossary',terms:[{term:'アフターバーン効果',definition:'高強度運動後にEPOCによって代謝が高い状態が続く現象。HIIT後は24〜48時間にわたって通常より多くカロリーを消費するとされる。'},{term:'バーピー',definition:'立位→プッシュアップ姿勢→プッシュアップ→立位→ジャンプの動作を繰り返す全身運動。心肺機能・筋力・体幹をまとめて鍛えられるHIITの代表種目。'},{term:'タバタ式',definition:'日本の田畑泉教授が考案したHIITプロトコル。「20秒全力運動＋10秒休憩」×8セット＝4分。科学的に証明された最も効率的な有酸素・無酸素同時改善メソッド。'}]},
+          {type:'summary',content:'HIITは「短時間・高強度・アフターバーン」が3大メリット。週2〜3回、筋トレと組み合わせることで最大効果が得られます。',nextLesson:'次は栄養と回復のコースへ'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'nutrition',
+    emoji:'🥗',
+    title:'栄養とリカバリー科学',
+    desc:'タンパク質・炭水化物・脂質の役割から食事タイミングまで。筋トレと栄養の科学を正しく理解する',
+    level:'中級',
+    badgeClass:'badge-sky',
+    lessons:[
+      {
+        id:'nt-1',
+        title:'三大栄養素と筋肉の関係',
+        duration:'12分',
+        checkItems:['PFCバランスを計算できる','タンパク質の最適摂取量を知った','食前・食後の栄養戦略を説明できる'],
+        sections:[
+          {type:'info-box',content:'「食事が8割」は本当。いくら完璧なトレーニングをしても、栄養が不足していれば筋肉は成長しません。'},
+          {type:'heading',content:'PFCバランス——三大栄養素の役割'},
+          {type:'text',content:'P（Protein=タンパク質）・F（Fat=脂質）・C（Carbohydrate=炭水化物）のバランスが基本。筋肉合成にはタンパク質、トレーニングエネルギーには炭水化物、ホルモン合成・細胞膜には脂質が不可欠です。極端にカットすると体に悪影響が出ます。'},
+          {type:'highlight-box',title:'筋肉を増やすためのPFC目標',items:['タンパク質：体重×1.6〜2.0g/日（体重70kgなら112〜140g）。鶏胸肉2枚・卵3個・プロテインで概ね補える','炭水化物：総カロリーの45〜60%。運動強度が高いほど多めに。完全カットは筋分解を招く','脂質：総カロリーの20〜30%。不飽和脂肪酸（アボカド・魚・ナッツ）を優先','総カロリー：増量は維持カロリー+300kcal、減量は維持カロリー-500kcal（急激なカットは筋肉も落ちる）']},
+          {type:'text',content:'食事タイミングも重要です。「トレ前1〜2時間に炭水化物+タンパク質」でエネルギーを確保し、「トレ後30〜45分以内にタンパク質」で筋肉の合成を促進。就寝前にカゼインプロテイン（牛乳・ヨーグルト）を摂ると、睡眠中の筋肉分解を防げます。'},
+          {type:'practice',question:'体重70kgの男性が筋肉量を増やすための1日の食事プランを考えてください。PFCバランスと具体的な食材例を記載してください。',answer:'目標：タンパク質140g、炭水化物250g、脂質60g（計約2100kcal）。朝食：卵3個（タンパク質18g）＋オートミール（炭水化物30g）＋バナナ。昼食：鶏胸肉150g（タンパク質35g）＋玄米150g（炭水化物40g）＋サラダ。間食：プロテイン（タンパク質25g）＋アーモンド少量。夕食：鮭1切れ（タンパク質25g）＋さつまいも（炭水化物30g）＋野菜炒め。就寝前：ギリシャヨーグルト（タンパク質15g）。合計タンパク質約118g（補足でプロテイン追加）。'},
+          {type:'glossary',terms:[{term:'カゼインプロテイン',definition:'牛乳由来のゆっくり吸収されるタンパク質。就寝前に摂ると睡眠中6〜7時間かけてアミノ酸を供給し、筋肉の分解を防ぐ。ホエイは速攻吸収、カゼインは長時間持続型。'},{term:'ホエイプロテイン',definition:'乳清から作られる速攻吸収タイプのタンパク質。トレーニング後の素早い筋肉合成に最適。BCAAやグルタミンが豊富で筋回復をサポート。'},{term:'筋肉分解（カタボリズム）',definition:'カロリー不足やタンパク質不足のとき、体が筋肉をエネルギーに変えてしまう現象。過度な食事制限や長時間の空腹は筋肉量低下につながる。'}]},
+          {type:'summary',content:'筋肉を作る栄養の優先順位は「タンパク質量確保→総カロリー管理→PFCバランス調整」の順。まずタンパク質を毎食意識することから始めましょう。',nextLesson:'栄養コース完了！お疲れ様でした'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'home',
+    emoji:'🏠',
+    title:'自宅トレーニング完全ガイド',
+    desc:'器具なし・小スペースで全身を鍛える自重トレーニングとストレッチの完全メニュー',
+    level:'入門',
+    badgeClass:'badge-green',
+    lessons:[
+      {
+        id:'hm-1',
+        title:'自重トレーニングの全身メニュー',
+        duration:'15分',
+        checkItems:['プッシュ系・プル系・脚系の代表種目を言えた','7日間の自宅トレーニングプランを作れる','休息日の重要性を理解した'],
+        sections:[
+          {type:'info-box',content:'器具は要らない。自体重（自重）だけで、十分な筋肉刺激を与えられます。正しいプログラムで全身を鍛えましょう。'},
+          {type:'heading',content:'自重トレーニングの3大カテゴリ'},
+          {type:'text',content:'自重トレーニングは「プッシュ（押す）」「プル（引く）」「脚・体幹」の3カテゴリに分けると体全体をバランスよく鍛えられます。'},
+          {type:'highlight-box',title:'自宅でできる種目リスト',items:['【プッシュ系】プッシュアップ（胸・三頭筋）・パイクプッシュアップ（肩）・ディップス（椅子を使う）','【プル系】斜め懸垂（テーブル下で）・タオルロウ・バンド使用のロウイング','【脚系】スクワット・ランジ・ヒップヒンジ・グルートブリッジ（臀筋）・カーフレイズ','【体幹】プランク・サイドプランク・クランチ・レッグレイズ・バードドッグ']},
+          {type:'text',content:'週の分割方法：「全身3回/週（月水金）」か「上下分割（月火木金）」が初心者に最適。同じ部位の連日トレーニングは避け、休息日を必ず入れます。翌日も動ける「適度な疲労」が目安。へとへとになるまでやるのは逆効果です。'},
+          {type:'practice',question:'1週間の自重トレーニングプランを「月〜日」で組んでください（全身3分割を想定）。各日の種目も3つ以上記載してください。',answer:'月（上半身プッシュ）：プッシュアップ3セット・パイクプッシュアップ3セット・ディップス3セット。火（下半身）：スクワット3セット・ランジ各10回・グルートブリッジ3セット・カーフレイズ。水（休息：軽いウォーキング・ストレッチ）。木（上半身プル＋体幹）：斜め懸垂3セット・プランク60秒×3・サイドプランク×左右・レッグレイズ3セット。金（全身HIIT）：バーピー・ジャンプスクワット・マウンテンクライマーを3種目×20秒×4ラウンド。土日：休息またはウォーキング。'},
+          {type:'glossary',terms:[{term:'グルートブリッジ',definition:'仰向けに寝て膝を立て、お尻を持ち上げる種目。臀筋（お尻）を鍛える最も基本的な自重種目。腰痛予防にも有効。バリエーション：片足で行うシングルレッグも効果的。'},{term:'バードドッグ',definition:'四つ這いの姿勢から対角線の腕と脚を同時に伸ばす体幹種目。体幹の安定性・バランス・脊柱起立筋を鍛え、腰痛予防効果が高い。'},{term:'プログレッション（漸進）',definition:'自重トレーニングで負荷を上げる方法。例：プッシュアップ→ワイドプッシュアップ→アーチャープッシュアップ→片手プッシュアップのように徐々に難易度を上げる。'}]},
+          {type:'summary',content:'自宅トレーニングの成功の鍵は「継続できるボリューム設定」と「週の分割計画」。完璧なプログラムより、続けられるプログラムの方が100倍価値があります。',nextLesson:'自宅トレーニングコース完了！体を動かそう💪'}
+        ]
+      }
+    ]
+  }
+];
+
+const QUIZ_POOL=[
+  {q:'筋肥大（筋肉を大きくする）に最適な1セットの回数は？',opts:['1〜3回（最大重量）','8〜12回（中重量）','20回以上（軽重量）','50回以上（超軽重量）'],ans:1,exp:'1RMの60〜80%の重量で8〜12回が筋肥大に最も効果的。1〜3回は神経系の強化（パワー）、20回以上は筋持久力向上に向く。'},
+  {q:'スクワット時に「腰が丸まる」原因として最も多いのは？',opts:['重量が重すぎる','股関節の柔軟性不足','足幅が広すぎる','呼吸法が間違っている'],ans:1,exp:'股関節の柔軟性（可動域）が不足すると、深くしゃがんだ際に骨盤が後傾し腰が丸まる（バットウィンク）。ヒップフレクサーのストレッチで改善できる。'},
+  {q:'タンパク質の1日の推奨摂取量（筋肉増量を目指す場合）は？',opts:['体重×0.5g','体重×1.0g','体重×1.6〜2.0g','体重×3.0g以上'],ans:2,exp:'国際スポーツ栄養学会は筋肥大を目指す場合、体重1kgあたり1.6〜2.0gのタンパク質摂取を推奨している。これ以上摂っても筋肥大効果は変わらない。'},
+  {q:'HIITを週に行う最適な頻度は？',opts:['毎日','週5〜6回','週2〜3回','週1回以下'],ans:2,exp:'HIITは回復に48〜72時間かかる。毎日行うと回復が追いつかずオーバートレーニングになる。週2〜3回が筋肉と心肺機能の両方を最大限に発達させる最適頻度。'},
+  {q:'超回復とはどういう現象か？',opts:['トレーニング中に筋肉が回復する','損傷した筋繊維がトレーニング前より強くなって回復すること','筋肉痛が速く消える現象','トレーニング後すぐ筋肉が大きくなること'],ans:1,exp:'超回復とは、トレーニングで生じた微細な筋繊維の損傷が、休息中に修復されてトレーニング前より強くなる現象。回復に48〜72時間かかるため、適切な休息が必要。'},
+  {q:'ベンチプレスで大胸筋を最大限に鍛えるために最も重要なことは？',opts:['できるだけ重い重量を使う','肩甲骨を寄せて固定すること','バーを速く押し上げること','肘を完全に伸ばすこと'],ans:1,exp:'肩甲骨を寄せて落とし（セッティング）、肩を安定させることで大胸筋が最大ストレッチ・収縮できる。これがなければ重量を上げても肩に逃げてしまい効果が半減する。'},
+  {q:'有酸素運動で脂肪燃焼効率が最も高い心拍数ゾーンは最大心拍数の何%か？',opts:['40〜50%','60〜70%','80〜90%','95〜100%'],ans:1,exp:'最大心拍数の60〜70%（脂肪燃焼ゾーン）では脂肪がエネルギーの約60%以上を占める。一方、80%以上の高強度では主に糖質がエネルギー源となる。'},
+  {q:'「プランク」で主に鍛えられる部位はどこか？',opts:['大胸筋・上腕三頭筋','大腿四頭筋・ハムストリング','体幹（腹横筋・腹直筋・脊柱起立筋）','広背筋・菱形筋'],ans:2,exp:'プランクは体幹全体（コア）を鍛える等尺性収縮運動。腹横筋・腹直筋・脊柱起立筋・臀筋・肩のインナーマッスルまで広範囲に効く。腰痛予防にも効果的。'}
+];
+
+let state={};
+let curLesson=null;
+let quizIdx=0;
+let quizScore=0;
+let quizAnswered=false;
+
+function save(){localStorage.setItem('rb-fitness-academy',JSON.stringify(state));}
+function load(){
+  const d=localStorage.getItem('rb-fitness-academy');
+  if(d){state=JSON.parse(d);}
+  else{state={done:{},checks:{}};}
+}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function showScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goHome(){showScr('s1');renderHome();}
+
+function getLessonIndex(cid,lid){
+  const c=COURSES.find(c=>c.id===cid);
+  if(!c)return{course:null,lesson:null,ci:-1,li:-1};
+  const li=c.lessons.findIndex(l=>l.id===lid);
+  return{course:c,lesson:li>=0?c.lessons[li]:null,ci:COURSES.indexOf(c),li};
+}
+function getTotalLessons(){return COURSES.reduce((s,c)=>s+c.lessons.length,0);}
+function getCompletedLessons(){return Object.values(state.done||{}).filter(Boolean).length;}
+function getCompletedCourses(){return COURSES.filter(c=>c.lessons.every(l=>state.done&&state.done[l.id])).length;}
+
+function renderHome(){
+  load();
+  const total=getTotalLessons();
+  const comp=getCompletedLessons();
+  document.getElementById('statComp').textContent=comp;
+  document.getElementById('statPct').textContent=total?Math.round(comp/total*100)+'%':'0%';
+  document.getElementById('statCourses').textContent=getCompletedCourses();
+
+  // daily tip
+  const tip=TIPS[new Date().getDate()%TIPS.length];
+  document.getElementById('dailyTipText').textContent=tip;
+
+  // courses
+  const cl=document.getElementById('courseList');
+  cl.innerHTML=COURSES.map(c=>{
+    const total=c.lessons.length;
+    const done=c.lessons.filter(l=>state.done&&state.done[l.id]).length;
+    const pct=total?Math.round(done/total*100):0;
+    return '<div class="course-card" onclick="toggleCourse(\''+c.id+'\')">'
+      +'<div class="course-head"><div class="course-emoji">'+c.emoji+'</div>'
+      +'<div class="course-info"><h3>'+c.title+'</h3><span class="badge '+c.badgeClass+'">'+c.level+'</span></div></div>'
+      +'<div class="course-desc">'+c.desc+'</div>'
+      +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'
+      +'<div class="progress-lbl">'+done+'/'+total+' レッスン完了</div>'
+      +'<div class="lesson-list" id="lessons-'+c.id+'" style="display:none">'
+      +c.lessons.map(l=>{
+        const done2=state.done&&state.done[l.id];
+        return '<div class="lesson-item" onclick="event.stopPropagation();openLesson(\''+c.id+'\',\''+l.id+'\')">'
+          +'<div class="lesson-check'+(done2?' done':'')+'">'+(done2?'✓':'')+'</div>'
+          +'<div class="lesson-title">'+l.title+'</div>'
+          +'<div class="lesson-dur">'+l.duration+'</div></div>';
+      }).join('')
+      +'</div></div>';
+  }).join('');
+}
+
+function toggleCourse(cid){
+  const el=document.getElementById('lessons-'+cid);
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+
+function openLesson(cid,lid){
+  load();
+  const {course,lesson,ci,li}=getLessonIndex(cid,lid);
+  if(!lesson)return;
+  curLesson={cid,lid,ci,li,course,lesson};
+
+  const checks=state.checks&&state.checks[lid]?state.checks[lid]:{};
+  let html='<div class="lesson-hdr"><h2>'+lesson.title+'</h2>'
+    +'<div class="lesson-meta"><span>⏱ '+lesson.duration+'</span><span>📖 '+course.title+'</span></div></div>';
+
+  lesson.sections.forEach((sec,si)=>{
+    if(sec.type==='info-box'){
+      html+='<div class="section-block"><div class="info-box">ℹ️ '+sec.content+'</div></div>';
+    }else if(sec.type==='heading'){
+      html+='<div class="section-block"><div class="sec-heading">'+sec.content+'</div></div>';
+    }else if(sec.type==='text'){
+      html+='<div class="section-block"><div class="text-block">'+sec.content+'</div></div>';
+    }else if(sec.type==='highlight-box'){
+      html+='<div class="section-block"><div class="highlight-box"><div class="hl-title">⭐ '+sec.title+'</div><ul>'
+        +sec.items.map(i=>'<li>'+i+'</li>').join('')+'</ul></div></div>';
+    }else if(sec.type==='practice'){
+      html+='<div class="section-block"><div class="practice-block">'
+        +'<div class="practice-q">💭 実践問題：'+sec.question+'</div>'
+        +'<button class="reveal-btn" onclick="revealAns('+si+')">解答を見る</button>'
+        +'<div class="practice-a" id="ans-'+si+'">'+sec.answer+'</div></div></div>';
+    }else if(sec.type==='glossary'){
+      html+='<div class="section-block"><div class="glossary-block"><div class="glossary-title">📖 用語集</div>'
+        +sec.terms.map(t=>'<div class="glossary-term"><div class="term">'+t.term+'</div><div class="def">'+t.definition+'</div></div>').join('')
+        +'</div></div>';
+    }else if(sec.type==='summary'){
+      html+='<div class="section-block"><div class="summary-block"><div class="sum-lbl">✅ まとめ</div>'
+        +'<p>'+sec.content+'</p><div class="sum-next">→ '+sec.nextLesson+'</div></div></div>';
+    }
+  });
+
+  // checklist
+  html+='<div class="checklist"><div class="sec-title">📋 習得チェック</div>'
+    +lesson.checkItems.map((item,i)=>{
+      const chk=checks[i]||false;
+      return '<div class="check-item'+(chk?' checked':'')+'" onclick="toggleCheck('+i+')" id="chk-'+i+'">'
+        +'<input type="checkbox"'+(chk?' checked':'')+' readonly> <div class="check-label">'+item+'</div></div>';
+    }).join('')+'</div>';
+
+  const isDone=state.done&&state.done[lid];
+  html+='<button class="complete-btn" id="completeBtn" onclick="completeLesson()"'+(isDone?' disabled':'')+'>'+( isDone?'✅ 完了済み':'✅ このレッスンを完了する')+'</button>';
+
+  // nav
+  const allLessons=COURSES.flatMap(c=>c.lessons.map(l=>({cid:c.id,lid:l.id})));
+  const flatIdx=allLessons.findIndex(x=>x.cid===cid&&x.lid===lid);
+  html+='<div class="lesson-nav">';
+  if(flatIdx>0){const prev=allLessons[flatIdx-1];html+='<button onclick="openLesson(\''+prev.cid+'\',\''+prev.lid+'\')">← 前のレッスン</button>';}
+  if(flatIdx<allLessons.length-1){const next=allLessons[flatIdx+1];html+='<button class="primary" onclick="openLesson(\''+next.cid+'\',\''+next.lid+'\')">次のレッスン →</button>';}
+  html+='</div>';
+
+  document.getElementById('lessonContent').innerHTML=html;
+  showScr('s2');
+}
+
+function revealAns(si){
+  const el=document.getElementById('ans-'+si);
+  if(el)el.classList.add('shown');
+}
+
+function toggleCheck(i){
+  if(!curLesson)return;
+  const lid=curLesson.lid;
+  if(!state.checks)state.checks={};
+  if(!state.checks[lid])state.checks[lid]={};
+  state.checks[lid][i]=!state.checks[lid][i];
+  save();
+  const el=document.getElementById('chk-'+i);
+  if(el){
+    el.classList.toggle('checked',state.checks[lid][i]);
+    el.querySelector('input').checked=state.checks[lid][i];
+  }
+}
+
+function completeLesson(){
+  if(!curLesson)return;
+  if(!state.done)state.done={};
+  state.done[curLesson.lid]=true;
+  save();
+  showToast('レッスン完了！🎉');
+  const btn=document.getElementById('completeBtn');
+  if(btn){btn.textContent='✅ 完了済み';btn.disabled=true;}
+}
+
+// Quiz
+function startQuiz(){
+  quizIdx=0; quizScore=0; quizAnswered=false;
+  showScr('s3');
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const wrap=document.getElementById('quizWrap');
+  if(quizIdx>=QUIZ_POOL.length){
+    const pct=Math.round(quizScore/QUIZ_POOL.length*100);
+    wrap.innerHTML='<div class="quiz-score-big"><div class="score-num">'+quizScore+'/'+QUIZ_POOL.length+'</div>'
+      +'<p>正解率 '+pct+'%'+(pct>=80?' — 素晴らしい！💪':pct>=60?' — もう少し！':' — 復習しよう📚')+'</p></div>'
+      +'<button class="next-q-btn" onclick="startQuiz()">もう一度チャレンジ</button>'
+      +'<button class="next-q-btn" style="margin-top:8px;background:#161b22;color:#4CAF7D;border:1px solid #4CAF7D" onclick="goHome()">ホームに戻る</button>';
+    return;
+  }
+  const q=QUIZ_POOL[quizIdx];
+  quizAnswered=false;
+  wrap.innerHTML='<div class="quiz-progress">問題 '+(quizIdx+1)+'/'+QUIZ_POOL.length+' &nbsp; スコア: '+quizScore+'</div>'
+    +'<div class="quiz-q">'+q.q+'</div>'
+    +'<div class="quiz-opts">'+q.opts.map((o,i)=>'<button onclick="answerQuiz('+i+')" id="qopt-'+i+'">'+o+'</button>').join('')+'</div>'
+    +'<div class="quiz-result" id="qresult"></div>';
+}
+
+function answerQuiz(i){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const q=QUIZ_POOL[quizIdx];
+  const correct=i===q.ans;
+  if(correct)quizScore++;
+  document.querySelectorAll('.quiz-opts button').forEach((btn,idx)=>{
+    if(idx===q.ans)btn.classList.add('correct');
+    else if(idx===i&&!correct)btn.classList.add('wrong');
+    btn.disabled=true;
+  });
+  const res=document.getElementById('qresult');
+  res.innerHTML=(correct?'✅ 正解！':'❌ 不正解...')+' '+q.exp
+    +'<button class="next-q-btn" onclick="nextQ()" style="margin-top:10px">次の問題 →</button>';
+  res.classList.add('shown');
+}
+
+function nextQ(){quizIdx++;renderQuiz();}
+
+// Init
+load();
+renderHome();
+</script>
+</body>
+</html>
